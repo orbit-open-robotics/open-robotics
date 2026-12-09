@@ -158,5 +158,5 @@ class JoystickMouse:
 
 
 if __name__ == "__main__":
-    mouse = JoystickMouse(use_usb=False)         # change to True when tuned
+    mouse = JoystickMouse(use_usb=True)         # change to True when tuned
     mouse.start()
