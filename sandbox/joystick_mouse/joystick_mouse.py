@@ -68,6 +68,7 @@ class Button:
 
     def __init__(self, pin_number):
         self._pin = Pin(pin_number, Pin.IN, Pin.PULL_DOWN)
+
         self._was_down = False
         self.down = False
         self.just_pressed = False
