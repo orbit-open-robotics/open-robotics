@@ -67,14 +67,15 @@ class Button:
     """
 
     def __init__(self, pin_number):
-        self._pin = Pin(pin_number, Pin.IN, Pin.PULL_UP)
+        self._pin = Pin(pin_number, Pin.IN, Pin.PULL_DOWN)
+
         self._was_down = False
         self.down = False
         self.just_pressed = False
         self.just_released = False
 
     def poll(self):
-        now = not self._pin.value()                 # pull-up: pressed = low
+        now = self._pin.value() == 1 # pull-down: pressed = high
         self.just_pressed = now and not self._was_down
         self.just_released = self._was_down and not now
         self.down = now
@@ -82,8 +83,12 @@ class Button:
 
 
 class JoystickMouse:
-    def __init__(self, x_pin=28, y_pin=27,
-                 left_pin=26, right_pin=15, double_pin=14,
+    def __init__(self,
+                 x_pin=28,
+                 y_pin=27,
+                 left_pin=0,
+                 right_pin=1,
+                 double_pin=2,
                  use_usb=False):
         self._x = Axis(ADC(x_pin))
         self._y = Axis(ADC(y_pin), invert=False)    # True if up/down is backwards
@@ -158,5 +163,6 @@ class JoystickMouse:
 
 
 if __name__ == "__main__":
-    mouse = JoystickMouse(use_usb=True)         # change to True when tuned
+    #mouse = JoystickMouse(use_usb=True)         # change to True when tuned
+    mouse = JoystickMouse(use_usb=True) 
     mouse.start()
