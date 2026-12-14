@@ -21,7 +21,8 @@ class MoistureSensor:
                  oled_sda_pin = None,
                  oled_scl_pin = None,
                  oled_i2c_num = 0,
-                 buzzer_pin = None):
+                 buzzer_pin = None,
+                 led_pin = None):
         self._sensor = ADC(Pin(sensor_pin))
         self._check_interval = check_interval
         self._moist_level = moist_level
@@ -35,12 +36,15 @@ class MoistureSensor:
             self._oled = SSD1306_I2C(128, 64, i2c)
             
         if buzzer_pin is not None:
-            self._buzzer = Pin(buzzer_pin, Pin.OUT)
+            self._buzzer = Buzzer(pin = buzzer_pin)
         
-        try:
-            self._led = Pin("LED", Pin.OUT)
-        except Exception:
-            self._led = Pin(25, Pin.OUT)
+        if led_pin is not None:
+            self._led = Pin(led_pin, Pin.OUT)
+        else:
+            try:
+                self._led = Pin("LED", Pin.OUT)
+            except Exception:
+                self._led = Pin(25, Pin.OUT)
         
     @property
     def moist_level(self):
@@ -86,12 +90,14 @@ class MoistureSensor:
         # OLED
         if self._oled is not None:
             self._oled.fill(0)
-            self._oled.text(f'Moisture: {moisture}%', 5, 8)
+            self._oled.text(f'Moisture: {moisture}%', 7, 8)
+            if needs_water:
+                self._oled.text(f'Needs Water!', 7, 24)
             self._oled.show()
             
         # Buzzer
         if self._buzzer is not None and needs_water:
-            self._buzzer.beep()
+            self._buzzer.begin_sound()
             
     def monitor(self):
         while True:
@@ -106,7 +112,12 @@ class MoistureSensor:
             sleep(self._check_interval)
 
 if __name__ == "__main__":
-    sensor = MoistureSensor(oled_sda_pin = 0, oled_scl_pin = 1, check_interval = 0.5)
+    sensor = MoistureSensor(
+        oled_sda_pin = 0,
+        oled_scl_pin = 1,
+        check_interval = 0.5,
+        led_pin = 6,
+        buzzer_pin = 22)
     sensor.monitor()
 
             
