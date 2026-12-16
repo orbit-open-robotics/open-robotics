@@ -17,7 +17,7 @@ class PlantWaterer:
     def start(self):
         while True:
             needs_water = self._moisture_sensor.needs_water()
-            self._moisture_sensor.display_state(needs_water)
+            self._moisture_sensor.display_state()
             if needs_water:
                 print('Needs water')
                 self.water_plant()
@@ -35,6 +35,11 @@ class PlantWaterer:
         
         
 if __name__ == '__main__':
-    sensor = MoistureSensor()
+    sensor = MoistureSensor(
+        oled_sda_pin = 0,
+        oled_scl_pin = 1,
+        check_interval = 0.5,
+        led_pin = 6,
+        buzzer_pin = 22)
     waterer = PlantWaterer(moisture_sensor = sensor)
     waterer.start()
